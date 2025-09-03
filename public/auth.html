@@ -1,0 +1,92 @@
+<!-- Login/Register UI for Bengali Sign Language Detection App -->
+<!-- ...existing code... -->
+
+<!-- Login/Register Modal -->
+<div id="auth-modal" class="auth-modal">
+  <div class="auth-card">
+    <h2 id="auth-title" class="auth-title">Login</h2>
+    <form id="auth-form" class="auth-form">
+      <div class="auth-field">
+        <label for="username" class="auth-label">Username</label>
+        <input type="text" id="username" name="username" class="auth-input" required autocomplete="username">
+      </div>
+      <div class="auth-field">
+        <label for="password" class="auth-label">Password</label>
+        <input type="password" id="password" name="password" class="auth-input" required autocomplete="current-password">
+      </div>
+      <div class="auth-actions">
+        <button type="submit" id="auth-submit" class="auth-btn primary">Login</button>
+        <button type="button" id="toggle-auth" class="auth-btn secondary">Register</button>
+      </div>
+    </form>
+    <div id="auth-message" class="auth-message"></div>
+  </div>
+</div>
+<!-- ...existing code... -->
+<script>
+// Login/Register Modal Logic
+(function(){
+  const modal = document.getElementById('auth-modal');
+  const form = document.getElementById('auth-form');
+  const title = document.getElementById('auth-title');
+  const submitBtn = document.getElementById('auth-submit');
+  const toggleBtn = document.getElementById('toggle-auth');
+  const message = document.getElementById('auth-message');
+  let mode = 'login';
+
+  function showModal() {
+    modal.style.display = 'flex';
+    message.textContent = '';
+  }
+  function hideModal() {
+    modal.style.display = 'none';
+    form.reset();
+    message.textContent = '';
+  }
+  function setMode(newMode) {
+    mode = newMode;
+    title.textContent = mode === 'login' ? 'Login' : 'Register';
+    submitBtn.textContent = mode === 'login' ? 'Login' : 'Register';
+    toggleBtn.textContent = mode === 'login' ? 'Register' : 'Login';
+    message.textContent = '';
+  }
+  toggleBtn.onclick = function(){
+    setMode(mode === 'login' ? 'register' : 'login');
+  };
+  form.onsubmit = async function(e){
+    e.preventDefault();
+    const username = form.username.value.trim();
+    const password = form.password.value;
+    if(!username || !password) return;
+    submitBtn.disabled = true;
+    message.textContent = '';
+    try {
+      const res = await fetch(`/${mode}`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({username, password})
+      });
+      const data = await res.json();
+      if(res.ok) {
+        message.style.color = 'green';
+        message.textContent = data.message || (mode==='login'?'Login successful':'Registered successfully');
+        setTimeout(hideModal, 1200);
+      } else {
+        message.style.color = 'red';
+        message.textContent = data.detail || data.message || 'Error';
+      }
+    } catch(err) {
+      message.style.color = 'red';
+      message.textContent = 'Network error';
+    }
+    submitBtn.disabled = false;
+  };
+  // Expose modal for other scripts
+  window.showAuthModal = showModal;
+  window.hideAuthModal = hideModal;
+  setMode('login');
+  // Optionally show modal on page load
+  // showModal();
+})();
+</script>
+<!-- ...existing code... -->

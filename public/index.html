@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bengali Sign Language Detector</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+        <!-- Login/Register Modal -->
+        <div id="auth-modal" class="auth-modal" style="display:flex;">
+            <div class="auth-card">
+                <h2 id="auth-title" class="auth-title">
+                    <i class="fas fa-sign-language"></i>
+                    <span>Login</span>
+                </h2>
+                <form id="auth-form" class="auth-form">
+                    <div class="auth-field">
+                        <label for="username" class="auth-label">
+                            <i class="fas fa-user"></i>
+                            Username
+                        </label>
+                        <input type="text" id="username" name="username" class="auth-input" required autocomplete="username" placeholder="Enter your username">
+                    </div>
+                    <div class="auth-field">
+                        <label for="password" class="auth-label">
+                            <i class="fas fa-lock"></i>
+                            Password
+                        </label>
+                        <input type="password" id="password" name="password" class="auth-input" required autocomplete="current-password" placeholder="Enter your password">
+                    </div>
+                    <div class="auth-actions">
+                        <button type="submit" id="auth-submit" class="auth-btn primary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </button>
+                        <button type="button" id="toggle-auth" class="auth-btn secondary">
+                            <i class="fas fa-user-plus"></i>
+                            Register
+                        </button>
+                    </div>
+                </form>
+                <div id="auth-message" class="auth-message"></div>
+            </div>
+        </div>
+        <div id="app-content" style="display:none;">
+            <div class="container broadcast-theme">
+                <header class="broadcast-header">
+                    <div class="logo-container">
+                        <!-- <img src="https://upload.wikimedia.org/wikipedia/commons/9/9e/Flag_of_Bangladesh.svg" alt="Bangladesh Flag" class="bd-flag"> -->
+                        <h1 class="broadcast-title">
+                            <i class="fas fa-hands"></i>
+                            Live Text Broadcasting of Bangla Sign Language
+                        </h1>
+                    </div>
+                </header>
+                <main class="app-main">
+                    <div id="videoContainer">
+                        <video id="video" autoplay muted></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <div class="overlay" id="fpsDisplay">
+                            <i class="fas fa-tachometer-alt"></i>
+                            FPS: --
+                        </div>
+                        <div class="prediction-overlay" id="predictionOverlay"></div>
+                    </div>
+                    
+                    <div class="controls broadcast-controls">
+                        <button id="startBtn" class="broadcast-btn">
+                            <i class="fas fa-play"></i>
+                            Start Session
+                        </button>
+                        <button id="stopBtn" class="broadcast-btn" disabled>
+                            <i class="fas fa-stop"></i>
+                            Stop Session
+                        </button>
+                        <button id="logoutBtn" class="broadcast-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                        <button id="historyBtn" class="broadcast-btn" onclick="window.open('/history_page', '_blank')">
+                            <i class="fas fa-history"></i>
+                            History
+                        </button>
+                        <button id="saveHistoryBtn" class="broadcast-btn">
+                            <i class="fas fa-save"></i>
+                            Save History
+                        </button>
+                    </div>
+
+                    <div class="status disconnected broadcast-status" id="status">
+                        <i class="fas fa-plug"></i>
+                        Disconnected
+                    </div>
+
+                    <div class="predictions-display broadcast-predictions">
+                        <div class="predictions-title broadcast-predictions-title">
+                            <i class="fas fa-closed-captioning"></i>
+                            Live Bangla Text:
+                        </div>
+                        <div class="live-predictions broadcast-live-predictions" id="livePredictions">
+                            <i class="fas fa-comment-dots"></i>
+                            Session not started...
+                        </div>
+                        <div class="final-results broadcast-final-results" id="finalResults" style="display: none;">
+                            <strong><i class="fas fa-check-circle"></i> Final Results:</strong> 
+                            <span id="finalText"></span>
+                        </div>
+                    </div>
+                </main>
+            </div>
+            <footer class="app-footer">
+                <p>© 2025 Bengali Sign Language Detector. Making communication accessible for everyone.</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">
+                        <i class="fas fa-info-circle"></i>
+                        About
+                    </a>
+                    <a href="#" class="footer-link">
+                        <i class="fas fa-question-circle"></i>
+                        Help
+                    </a>
+                    <a href="#" class="footer-link">
+                        <i class="fas fa-envelope"></i>
+                        Contact
+                    </a>
+                </div>
+            </footer>
+        </div>
+        <script>
+        // Login/Register Modal Logic
+        (function(){
+            const modal = document.getElementById('auth-modal');
+            const form = document.getElementById('auth-form');
+            const title = document.getElementById('auth-title');
+            const submitBtn = document.getElementById('auth-submit');
+            const toggleBtn = document.getElementById('toggle-auth');
+            const message = document.getElementById('auth-message');
+            const appContent = document.getElementById('app-content');
+            let mode = 'login';
+            function showModal() {
+                modal.style.display = 'flex';
+                message.textContent = '';
+            }
+            function hideModal() {
+                modal.style.display = 'none';
+                form.reset();
+                message.textContent = '';
+            }
+            function setMode(newMode) {
+                mode = newMode;
+                title.textContent = mode === 'login' ? 'Login' : 'Register';
+                submitBtn.textContent = mode === 'login' ? 'Login' : 'Register';
+                toggleBtn.textContent = mode === 'login' ? 'Register' : 'Login';
+                message.textContent = '';
+            }
+            toggleBtn.onclick = function(){
+                setMode(mode === 'login' ? 'register' : 'login');
+            };
+            form.onsubmit = async function(e){
+                e.preventDefault();
+                const username = form.username.value.trim();
+                const password = form.password.value;
+                if(!username || !password) return;
+                submitBtn.disabled = true;
+                message.textContent = '';
+                try {
+                    const res = await fetch(`/${mode}`, {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({username, password})
+                    });
+                    const data = await res.json();
+                    if(res.ok) {
+                        message.style.color = 'green';
+                        message.textContent = data.message || (mode==='login'?'Login successful':'Registered successfully');
+                        // Store user_id in localStorage after login
+                        if (mode === 'login' && data.user_id) {
+                            localStorage.setItem('user_id', data.user_id);
+                        }
+                        setTimeout(()=>{
+                            hideModal();
+                            appContent.style.display = 'block';
+                        }, 800);
+                    } else {
+                        message.style.color = 'red';
+                        message.textContent = data.detail || data.message || 'Error';
+                    }
+                } catch(err) {
+                    message.style.color = 'red';
+                    message.textContent = 'Network error';
+                }
+                submitBtn.disabled = false;
+            };
+            setMode('login');
+            showModal();
+        })();
+        </script>
+        <script src="script.js"></script>
+</body>
+</html>

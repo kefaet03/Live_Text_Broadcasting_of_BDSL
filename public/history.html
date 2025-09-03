@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - Bengali Sign Language Detector</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Prediction History</h1>
+        <div id="historyContent">Loading...</div>
+        <button id="backBtn">Back</button>
+    </div>
+    <script>
+    // Get user_id from localStorage (set after login)
+    const userId = localStorage.getItem('user_id');
+    const historyContent = document.getElementById('historyContent');
+    if (!userId) {
+        historyContent.textContent = 'User not logged in.';
+    } else {
+        fetch(`/history?user_id=${userId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.length === 0) {
+                    historyContent.textContent = 'No history found.';
+                } else {
+                    const list = document.createElement('ul');
+                    data.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = `Time: ${item.timestamp} | Result: ${item.result}`;
+                        list.appendChild(li);
+                    });
+                    historyContent.textContent = '';
+                    historyContent.appendChild(list);
+                }
+            })
+            .catch(() => {
+                historyContent.textContent = 'Failed to load history.';
+            });
+    }
+    document.getElementById('backBtn').onclick = function() {
+        window.location.href = '/';
+    };
+    </script>
+</body>
+</html>

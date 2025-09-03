@@ -1,0 +1,11 @@
+tensorflow
+opencv-python
+mediapipe
+numpy
+Pillow
+fastapi
+uvicorn
+flask
+flask-sqlalchemy
+psycopg2-binary
+Werkzeug
